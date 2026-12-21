@@ -1,0 +1,77 @@
+{
+  "harnesses": {
+    "codex": {
+      "shell": "bash -ic",
+      "exec_template": "codex exec --json -m {model} -c {reasoning_config} -c 'approval_policy=\"never\"' -s {sandbox} {skip_git_repo_check} -- {prompt}",
+      "resume_template": "codex exec resume --json -m {model} -c {reasoning_config} -c 'approval_policy=\"never\"' -c {sandbox_config} {skip_git_repo_check} -- {session_id} {prompt}",
+      "fork_template": "codex exec fork --json -m {model} -c {reasoning_config} -c 'approval_policy=\"never\"' -c {sandbox_config} {skip_git_repo_check} -- {session_id} {prompt}",
+      "auto_skip_git_check": true,
+      "default_sandbox": "read-only"
+    },
+    "qodercn": {
+      "bin": "/home/intel/.qoder-cn/entry/qodercn",
+      "exec_template": "{bin} -m {model} {effort_flag} -w {workspace} -p --output-format json -- {prompt}"
+    }
+  },
+  "models": {
+    "gpt-6.2-sol": {
+      "harness": "codex",
+      "efforts": ["low", "medium", "high", "xhigh", "max", "ultra"],
+      "default_effort": "high",
+      "fallback": "gpt-6.1-sol",
+      "best_for": [
+        "architecture and coordination",
+        "feature implementation",
+        "deep debugging and code review"
+      ]
+    },
+    "gpt-6.1-sol": {
+      "harness": "codex",
+      "efforts": ["low", "medium", "high"],
+      "default_effort": "medium",
+      "best_for": [
+        "fast code reading",
+        "routine implementation",
+        "focused reviews"
+      ]
+    },
+    "MiniMax-M4": {
+      "harness": "qodercn",
+      "best_for": [
+        "plotting",
+        "visualization",
+        "visual inspection and iteration"
+      ]
+    }
+  },
+  "routing": {
+    "quick_recon": {
+      "model": "gpt-6.2-sol",
+      "effort": "low",
+      "sandbox": "read-only"
+    },
+    "code_reading": {
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "sandbox": "read-only"
+    },
+    "feature_impl": {
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "sandbox": "workspace-write"
+    },
+    "hard_debug": {
+      "model": "gpt-6.2-sol",
+      "effort": "xhigh",
+      "sandbox": "read-only"
+    },
+    "code_review": {
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "sandbox": "read-only"
+    },
+    "plotting": {
+      "model": "MiniMax-M4"
+    }
+  }
+}
